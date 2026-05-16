@@ -48,7 +48,7 @@ class Config:
             raise ValueError("Invalid OLLAMA_BASE_URL")
         if self.TOP_K <= 0:
             raise ValueError("TOP_K must be greater than 0")
-        if self.SIMILARITY_THRESHOLD <= 0:
+        if not (self.SIMILARITY_THRESHOLD > 0):
             raise ValueError("SIMILARITY_THRESHOLD must be greater than 0")
 
 

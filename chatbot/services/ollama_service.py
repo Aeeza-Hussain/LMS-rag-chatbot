@@ -45,7 +45,8 @@ class OllamaService:
     ) -> Tuple[str, str]:
         """Sends the prompt to Ollama with history and returns (generated_text, model_name)."""
         
-        history = history or []
+        if history is None:
+            history = []
         models_to_try = [config.LLM_MODEL]
         if config.LLM_MODEL != "gemma3:1b":
             models_to_try.append("gemma3:1b")

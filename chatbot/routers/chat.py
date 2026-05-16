@@ -42,7 +42,57 @@ def update_session(session_id: str, user_msg: str, assistant_msg: str):
             SESSION_MEMORY[session_id]["history"] = history[-20:]
         SESSION_MEMORY[session_id]["last_active"] = time.time()
 
+# ==============================================================
+# GREETING DETECTION
+# ==============================================================
+
+GREETING_RESPONSES = {
+    ("hi", "hello", "hey", "hii", "helo", "aoa"):
+        "Hello! 👋 How can I help you today?",
+
+    ("assalamualaikum", "asalam", "salam", "assalam",
+     "asalamoalikum", "assamalaikom", "assalamualikum"):
+        "Walikum Assalam! 😊 How can I assist you today?",
+
+    ("how are you", "how is it going", "how r u",
+     "kaisa ho", "theek ho", "kya haal", "how are u"):
+        "I am doing great, thank you for asking! 😊 "
+        "How can I assist you today?",
+
+    ("good morning",):
+        "Good morning! ☀️ How can I help you today?",
+
+    ("good evening", "good afternoon", "good night"):
+        "Good evening! 😊 How can I assist you?",
+
+    ("thanks", "thank you", "shukriya", "thankyou", "thx"):
+        "You are welcome! 😊 "
+        "Let me know if you need anything else.",
+
+    ("bye", "goodbye", "allah hafiz", "khuda hafiz", "tata"):
+        "Goodbye! Allah Hafiz! 👋 "
+        "Feel free to come back anytime.",
+}
+
+
+def detect_greeting(message: str) -> Optional[str]:
+    """
+    Checks if the message is a greeting.
+    Returns the appropriate response string or None if not a greeting.
+    """
+    msg = message.lower().strip("?.! ")
+    for keywords, response in GREETING_RESPONSES.items():
+        if any(kw in msg for kw in keywords):
+            return response
+    return None
+
+
+# ==============================================================
+# REQUEST MODELS
+# ==============================================================
+
 class ChatMessage(BaseModel):
+
     role: str
     content: str
 
@@ -129,16 +179,15 @@ async def chat(chat_req: ChatRequest = Depends(parse_chat_request)):
         raise HTTPException(status_code=503, detail="Knowledge base is unavailable. LMS API may be unreachable.")
 
     # 2. Instant Greeting Detection (Zero Latency)
-    greetings = [
-        "hi", "hello", "hey", "asalam", "salam", "assalam", "aoa", "how are you", 
-        "how is it going", "how is it gooung", "assamalaikom", "asalamoalikum"
-    ]
-    clean_msg = user_message.lower().strip("?.! ")
-    if any(g in clean_msg for g in greetings) or clean_msg in ["hi", "hello", "hey"]:
-        reply = "Hi! I am sata lms chatbot. How can I assist you today?"
-        if session_id:
-            update_session(session_id, user_message, reply)
-        return {"reply": reply}
+    greeting_reply = detect_greeting(user_message)
+    if greeting_reply:
+        update_session(session_id, user_message, greeting_reply)
+        return {
+            "reply": greeting_reply,
+            "session_id": session_id,
+            "model_used": "rule-based",
+            "context_count": 0
+        }
 
     # 3. Manage Session History
     history = get_session(session_id) if session_id else passed_history
