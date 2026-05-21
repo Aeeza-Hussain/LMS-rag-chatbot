@@ -10,7 +10,7 @@ class Config:
     def __init__(self):
         # AI / Model Settings
         self.OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        self.LLM_MODEL = os.getenv("LLM_MODEL", "gemma3:1b")
+        self.LLM_MODEL = os.getenv("LLM_MODEL", "llama3.2:latest")
         self.EMBEDDING_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
         self.EMBED_MODEL = self.EMBEDDING_MODEL
 
@@ -27,7 +27,9 @@ class Config:
         # RAG Settings
         self.CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 250))
         self.CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 60))
-        self.TOP_K = int(os.getenv("TOP_K", 5))
+        self.TOP_K = int(os.getenv("TOP_K", 3))
+        self.NUM_PREDICT = int(os.getenv("NUM_PREDICT", 300))
+        self.NUM_CTX = int(os.getenv("NUM_CTX", 2048))
         self.SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", 1.2))
         self.EMBEDDING_CONCURRENCY = int(os.getenv("EMBEDDING_CONCURRENCY", 3))
 

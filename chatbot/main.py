@@ -2,7 +2,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from chatbot.config import config
-from chatbot.routers import chat, mock_lms
+from chatbot.routers import chat
 from chatbot.services.lms_service import lms_service
 from chatbot.services.embeddings import embedding_service
 
@@ -82,7 +82,6 @@ app.add_middleware(
 
 # Include Routers
 app.include_router(chat.router)
-app.include_router(mock_lms.router, prefix="/mock")
 
 from fastapi.responses import JSONResponse
 
